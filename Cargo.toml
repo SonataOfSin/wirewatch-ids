@@ -1,0 +1,11 @@
+[package]
+name = "wirewatch-ids"
+version = "0.1.0"
+edition = "2021"
+authors = ["Nika Chigladze"]
+license = "MIT"
+description = "Zero-dependency Rust packet inspection and DNS tunneling detection engine for offline PCAP captures"
+
+[[bin]]
+name = "wirewatch"
+path = "src/main.rs"
