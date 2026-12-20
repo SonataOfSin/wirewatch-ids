@@ -1,6 +1,34 @@
 # wirewatch-ids
 
+[![CI](https://github.com/SonataOfSin/wirewatch-ids/actions/workflows/ci.yml/badge.svg)](https://github.com/SonataOfSin/wirewatch-ids/actions/workflows/ci.yml)
+![Rust](https://img.shields.io/badge/Rust-zero--dep-393332?style=flat-square&logo=rust)
+![License: MIT](https://img.shields.io/badge/License-MIT-454145?style=flat-square)
+
 Zero-dependency packet inspection engine in Rust for offline `.pcap` captures. Packet decoders sit on an untrusted boundary, so I wrote the Ethernet, IPv4, TCP, UDP, and RFC 1035 DNS parsers directly on checked byte slices without `unsafe` blocks or external crates.
+
+```mermaid
+flowchart LR
+  A["libpcap Stream"] --> B["Checked Ethernet / IPv4 Slice"]
+  B --> C["TCP Flags & Payload"]
+  B --> D["UDP:53 RFC 1035 Decoder"]
+  C --> E["SYN Flood Sliding Window"]
+  C --> F["Cleartext Auth Redactor"]
+  D --> G["Pointer-Hop Guard & Subdomain Entropy H(X)"]
+```
+
+## Sample output (`cargo run -- demo`)
+
+```text
+Source: synthetic-sample.pcap
+IPv4 TCP/UDP packets inspected: 39
+Alerts (3):
+  [1] [HIGH] CLEARTEXT_CREDENTIAL (pkt #5) 10.0.5.14:54321 -> 10.0.5.40:8080
+      HTTP Basic auth header over cleartext TCP (credential=<redacted, 28 chars>)
+  [2] [HIGH] DNS_TUNNELING_SUSPECTED (pkt #9) 10.0.5.22 -> drop-c2.net (via 10.0.5.1:53)
+      4 unique high-entropy subdomain queries under 'drop-c2.net' (peak H=4.57 bits/char)
+  [3] [HIGH] TCP_SYN_FLOOD (pkt #34) 12 distinct sources -> 10.0.5.80:443
+      25 half-open SYNs in 5.0s window (0 SYN-ACK replies seen)
+```
 
 ## Usage
 
